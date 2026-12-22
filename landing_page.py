@@ -3,6 +3,12 @@ from pathlib import Path
 import streamlit as st
 
 
+@st.cache_resource
+def _read_landing_css() -> str:
+    css_path = Path(__file__).parent / "styles" / "landing.css"
+    return css_path.read_text(encoding="utf-8")
+
+
 SVG_CHAT = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a3 3 0 0 1-3 3H8l-5 3V7a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3z"/><path d="M8 10h8M8 14h5"/></svg>'
 SVG_TARGET = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>'
 SVG_MIC = '''<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -16,8 +22,7 @@ SVG_CHART = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke=
 
 
 def render_landing_page() -> None:
-    css_path = Path(__file__).parent / "styles" / "landing.css"
-    css = css_path.read_text(encoding="utf-8")
+    css = _read_landing_css()
 
     st.set_page_config(page_title="IntervAI", page_icon="I", layout="wide")
     st.html(f"<style>{css}</style>")

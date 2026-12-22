@@ -5,13 +5,18 @@ import streamlit as st
 from utils.auth_store import authenticate, create_account
 
 
+@st.cache_resource
+def _read_auth_css() -> str:
+    css_path = Path(__file__).parent / "styles" / "landing.css"
+    return css_path.read_text(encoding="utf-8")
+
+
 def _set_page_config() -> None:
     st.set_page_config(page_title="IntervAI Account", page_icon="I", layout="wide")
 
 
 def _render_auth_css() -> None:
-    css_path = Path(__file__).parent / "styles" / "landing.css"
-    st.html(f"<style>{css_path.read_text(encoding='utf-8')}</style>")
+    st.html(f"<style>{_read_auth_css()}</style>")
     st.html("""
     <style>
       [data-testid="stHeader"] { display: none; }

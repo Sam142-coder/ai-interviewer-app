@@ -1,4 +1,3 @@
-import time
 from html import escape
 
 import streamlit as st
@@ -60,8 +59,6 @@ st.set_page_config(page_title="IntervAI", page_icon="I", layout="wide")
 
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@700;800&display=swap');
-
 :root {
     --midnight: #FFFFFF;
     --sidebar: #FFFFFF;
@@ -428,6 +425,7 @@ def init_state():
         "candidate_chat_messages": [],
         "candidate_chat_pending_reply": None,
         "video_transcript_answers": [],
+        "video_iframe_loaded": False,
         "app_view": "dashboard",
     }
     for key, value in defaults.items():
@@ -529,7 +527,6 @@ if not st.session_state.resume_analysis:
                     '</div>',
                     unsafe_allow_html=True,
                 )
-                time.sleep(1.4)
                 typing.empty()
                 st.session_state.candidate_chat_messages.append({
                     "role": "assistant",
@@ -674,11 +671,16 @@ if st.session_state.started:
             "Speak your answers into the microphone; the avatar will not use typed chat answers."
         )
         st.link_button("Open video interview in a full browser tab", iframe_url)
-        st.components.v1.html(
-            f'<iframe src="{iframe_url}" allow="camera; microphone; fullscreen" '
-            'allowfullscreen style="border:0;width:100%;height:650px;border-radius:16px;"></iframe>',
-            height=660,
-        )
+        if not st.session_state.video_iframe_loaded:
+            if st.button("Load video interview", type="primary"):
+                st.session_state.video_iframe_loaded = True
+                st.rerun()
+        else:
+            st.components.v1.html(
+                f'<iframe src="{iframe_url}" allow="camera; microphone; fullscreen" '
+                'allowfullscreen style="border:0;width:100%;height:520px;border-radius:16px;"></iframe>',
+                height=530,
+            )
 
         col_refresh, col_finish = st.columns(2)
         with col_refresh:
@@ -728,23 +730,19 @@ if st.session_state.started:
             difficulty = question.get("difficulty", "Medium")
             topic = question.get("topic", "General")
 
-            avatar_url = "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=160&q=85"
             if st.session_state.priya_typing_shown_index != index:
                 typing = st.empty()
                 typing.markdown(
                     f'<div class="priya-row">'
-                    f'<img class="priya-avatar" src="{avatar_url}" alt="Sam, AI interviewer">'
                     f'<div><div class="priya-meta">Sam <span style="color:#94A3B8;font-weight:600">· AI Interviewer</span></div>'
                     f'<div class="typing-bubble"><span>Sam is typing</span><i></i><i></i><i></i></div></div></div>',
                     unsafe_allow_html=True,
                 )
-                time.sleep(1.5)
                 typing.empty()
                 st.session_state.priya_typing_shown_index = index
 
             st.markdown(
                 f'<div class="priya-row">'
-                f'<img class="priya-avatar" src="{avatar_url}" alt="Sam, AI interviewer">'
                 f'<div><div class="priya-meta">Sam <span style="color:#94A3B8;font-weight:600">· AI Interviewer</span></div>'
                 f'<div class="question-card"><div class="question-number">Question {index + 1} of {len(questions)} · {escape(str(topic))}</div>'
                 f'<div class="question-text">{escape(str(question["question"]))}</div>'
