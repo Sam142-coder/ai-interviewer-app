@@ -46,6 +46,13 @@ The app creates a Beyond Presence Managed Agent when Video Interview is selected
 
 After the video call, the app retrieves candidate user messages from the conversation transcript and sends them to Groq for the same 0–10 answer evaluation and 0–100 final score.
 
+When using the video mode:
+
+- Use HTTPS and allow camera and microphone access for the app and Beyond Presence.
+- If the embedded call cannot access media devices, use the "Open video interview in a full browser tab" button.
+- In Chrome or Edge, select the camera/microphone icon beside the address bar and set both permissions to Allow.
+- The interview answers must be spoken into the microphone. Typed chat messages are not used as video interview answers.
+
 Set the following optional environment variables:
 
 ```env

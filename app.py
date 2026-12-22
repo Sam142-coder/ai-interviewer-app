@@ -669,10 +669,14 @@ if st.session_state.started:
         iframe_url = video_session["iframe_url"]
         agent_id = video_session["agent_id"]
 
-        st.info("Allow camera and microphone access. The avatar will ask the five generated interview questions.")
+        st.info(
+            "Allow camera and microphone access in your browser. "
+            "Speak your answers into the microphone; the avatar will not use typed chat answers."
+        )
+        st.link_button("Open video interview in a full browser tab", iframe_url)
         st.components.v1.html(
             f'<iframe src="{iframe_url}" allow="camera; microphone; fullscreen" '
-            'style="border:0;width:100%;height:650px;border-radius:16px;"></iframe>',
+            'allowfullscreen style="border:0;width:100%;height:650px;border-radius:16px;"></iframe>',
             height=660,
         )
 
